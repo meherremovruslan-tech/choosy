@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/app/components/Button';
 import { TextInput } from '@/app/components/TextInput';
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -35,7 +37,8 @@ export default function RegisterPage() {
     if (result?.error) {
       setError('Account created — sign in from the login page.');
     } else {
-      window.location.href = '/';
+      router.push('/');
+      router.refresh();
     }
   }
 
