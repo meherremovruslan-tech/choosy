@@ -100,4 +100,7 @@
     0% { background-position: -160% 0; }
     100% { background-position: 260% 0; }
   }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
 }
