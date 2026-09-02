@@ -94,7 +94,7 @@
   --shadow-sheet: var(--shadow-sheet);
 
   --animate-shimmer: shimmer 1.4s linear infinite;
-  --animate-spin-slow: spin 700ms linear infinite;
+  --animate-spin-slow: spin 1.5s linear infinite;
 
   @keyframes shimmer {
     0% { background-position: -160% 0; }

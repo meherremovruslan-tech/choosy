@@ -6,6 +6,7 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/app/components/Button';
 import { TextInput } from '@/app/components/TextInput';
+import { GoogleSignInButton } from '@/app/components/GoogleSignInButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function LoginPage() {
     if (result?.error) {
       setError("That email and password don't match.");
     } else {
-      router.push('/');
+      router.push('/trips/new');
       router.refresh();
     }
   }
@@ -62,9 +63,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <Button variant="secondary" onClick={() => signIn('google', { callbackUrl: '/' })}>
-          Continue with Google
-        </Button>
+        <GoogleSignInButton onClick={() => signIn('google', { callbackUrl: '/trips/new' })} />
 
         <p className="font-ui text-meta text-ink-3">
           No account yet? <Link href="/register" className="text-ink">Create one</Link>

@@ -33,12 +33,13 @@ create table trips (
 create index trips_owner_id_idx on trips(owner_id);
 
 create table trip_cities (
-  id         uuid primary key default gen_random_uuid(),
-  trip_id    uuid not null references trips(id) on delete cascade,
-  name       text not null,
-  start_date date,
-  end_date   date,
-  sort_order int not null default 0
+  id          uuid primary key default gen_random_uuid(),
+  trip_id     uuid not null references trips(id) on delete cascade,
+  name        text not null,
+  start_date  date,
+  end_date    date,
+  sort_order  int not null default 0,
+  season_hint text  -- short Claude-generated seasonal tip, set at trip creation
 );
 create index trip_cities_trip_id_idx on trip_cities(trip_id);
 

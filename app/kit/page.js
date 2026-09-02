@@ -6,13 +6,16 @@ import { Button } from '@/app/components/Button';
 import { TextInput } from '@/app/components/TextInput';
 import { Textarea } from '@/app/components/Textarea';
 import { Select } from '@/app/components/Select';
+import { DatePicker } from '@/app/components/DatePicker';
 import { Chip } from '@/app/components/Chip';
 import { SegmentedControl } from '@/app/components/SegmentedControl';
+import { BudgetPicker, BUDGET_RANGES } from '@/app/components/BudgetPicker';
 import { NoticeBlock } from '@/app/components/NoticeBlock';
 import { ParticipantRow } from '@/app/components/ParticipantRow';
 import { CityTabBar } from '@/app/components/CityTabBar';
 import { RatingControl } from '@/app/components/RatingControl';
 import { EmptyState } from '@/app/components/EmptyState';
+import { SeasonalHint } from '@/app/components/SeasonalHint';
 import { RecommendationRow, RecommendationRowSkeleton } from '@/app/components/RecommendationRow';
 
 function Section({ title, children }) {
@@ -27,6 +30,9 @@ function Section({ title, children }) {
 export default function KitPage() {
   const [chipSelected, setChipSelected] = useState(true);
   const [budget, setBudget] = useState('mid');
+  const [rangeBudget, setRangeBudget] = useState(BUDGET_RANGES[1]);
+  const [datePicked, setDatePicked] = useState('');
+  const today = new Date().toLocaleDateString('en-CA');
   const [notes, setNotes] = useState('');
   const [selectValue, setSelectValue] = useState('lisbon');
   const [cityId, setCityId] = useState('lisbon');
@@ -73,6 +79,10 @@ export default function KitPage() {
             { value: 'faro', label: 'Faro', unavailable: true, reason: '6 travellers · max' },
           ]}
         />
+        <div className="flex flex-col sm:flex-row gap-3">
+          <DatePicker label="Arriving" min={today} value={datePicked} onChange={setDatePicked} className="w-full" />
+          <DatePicker label="Leaving" min={datePicked || today} value="" onChange={() => {}} className="w-full" />
+        </div>
       </Section>
 
       <Section title="Chips">
@@ -93,6 +103,19 @@ export default function KitPage() {
           ]}
           value={budget}
           onChange={setBudget}
+        />
+      </Section>
+
+      <Section title="Budget picker">
+        <BudgetPicker value={rangeBudget} onChange={setRangeBudget} />
+      </Section>
+
+      <Section title="Seasonal hint">
+        <SeasonalHint
+          cities={[
+            { id: 'lisbon', name: 'Lisbon', season_hint: 'Late March is shoulder season — mild, fewer queues, some rain.' },
+            { id: 'porto', name: 'Porto', season_hint: 'São João festival week — book well ahead, streets are loud past midnight.' },
+          ]}
         />
       </Section>
 

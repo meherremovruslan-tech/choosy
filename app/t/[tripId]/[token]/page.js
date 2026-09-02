@@ -4,6 +4,7 @@ import { formatDateRange } from '@/lib/dates';
 import { IntakeStep } from '@/app/components/IntakeStep';
 import { ParticipantRow } from '@/app/components/ParticipantRow';
 import { GuideView } from '@/app/components/GuideView';
+import { WaitingRoom } from '@/app/components/WaitingRoom';
 
 async function loadTripShell(tripId, token) {
   const { data: participant } = await supabase
@@ -44,7 +45,8 @@ export default async function TripShellPage({ params }) {
           <IntakeStep
             tripId={tripId}
             token={token}
-            cityName={cities[0]?.name}
+            cities={cities.map((c) => c.name)}
+            cityHints={cities}
             stepLabel={participant.is_owner ? undefined : `FOR ${participant.name?.toUpperCase()}`}
           />
         </div>
@@ -58,20 +60,35 @@ export default async function TripShellPage({ params }) {
       .select('*')
       .eq('trip_id', tripId);
 
+    const stillWaitingOnPeople = allParticipants?.some((p) => p.status !== 'answered');
+
     return (
       <main className="min-h-screen bg-paper px-gutter py-stack flex flex-col items-center">
+        <WaitingRoom />
         <div className="w-full max-w-reading flex flex-col gap-stack">
-          <div>
-            <h1 className="font-editorial text-display text-ink">Waiting on the others</h1>
-            <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
-              Everyone needs to answer before we build the guide.
-            </p>
-          </div>
-          <div>
-            {allParticipants?.map((p) => (
-              <ParticipantRow key={p.id} participant={p} />
-            ))}
-          </div>
+          {stillWaitingOnPeople ? (
+            <>
+              <div>
+                <h1 className="font-editorial text-display text-ink">Waiting on the others</h1>
+                <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
+                  Everyone needs to answer before we build the guide.
+                </p>
+              </div>
+              <div>
+                {allParticipants?.map((p) => (
+                  <ParticipantRow key={p.id} participant={p} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div>
+              <h1 className="font-editorial text-display text-ink">Building your guide</h1>
+              <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
+                Reading places and writing your shortlist — this can take a minute or two.
+                This page will update on its own.
+              </p>
+            </div>
+          )}
         </div>
       </main>
     );

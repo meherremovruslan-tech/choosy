@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Ban } from 'lucide-react';
+import { ChevronRight, Ban, LoaderCircle } from 'lucide-react';
 import { CityTabBar } from '@/app/components/CityTabBar';
 import { RecommendationRow } from '@/app/components/RecommendationRow';
 import { EmptyState } from '@/app/components/EmptyState';
@@ -36,7 +36,7 @@ export function GuideView({ tripId, token, cities, recommendationsByCity, exclus
       )}
 
       {recs.length === 0 ? (
-        <EmptyState icon={Ban} heading="Still reading">
+        <EmptyState icon={LoaderCircle} heading="Still reading" spin>
           The guide for {activeCity?.name} is still being put together.
         </EmptyState>
       ) : (

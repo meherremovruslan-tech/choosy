@@ -1,13 +1,13 @@
 import { getToken } from 'next-auth/jwt';
 import { NextResponse } from 'next/server';
 
-// Only the trip-owner surface (/trips/*) requires a session — participant
-// links (/t/[tripId]/[token]) are the entire auth mechanism for guests and
-// must stay public, per the design.
+// Only the trip-owner surface (/trips/*, /profile) requires a session —
+// participant links (/t/[tripId]/[token]) are the entire auth mechanism for
+// guests and must stay public, per the design.
 export async function proxy(req) {
   const { pathname } = req.nextUrl;
 
-  if (!pathname.startsWith('/trips')) {
+  if (!pathname.startsWith('/trips') && !pathname.startsWith('/profile')) {
     return NextResponse.next();
   }
 
@@ -18,5 +18,5 @@ export async function proxy(req) {
 }
 
 export const config = {
-  matcher: ['/trips/:path*'],
+  matcher: ['/trips/:path*', '/profile/:path*'],
 };

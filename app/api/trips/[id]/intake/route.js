@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { buildGuidesForTrip } from '@/lib/guide';
 
@@ -45,9 +45,18 @@ export async function POST(req, { params }) {
   }
 
   if (allParticipants.length === 1) {
-    // Solo trips skip the Agree/Clash screen entirely.
-    await buildGuidesForTrip(tripId);
-    return NextResponse.json({ status: 'ready' });
+    // Solo trips skip the Agree/Clash screen entirely. Guide generation
+    // (two Claude calls per city) easily runs past a minute, far too long
+    // to hold the connection open — it runs after the response is sent,
+    // and the client polls the trip page until status flips to 'ready'.
+    after(async () => {
+      try {
+        await buildGuidesForTrip(tripId);
+      } catch (err) {
+        console.error('buildGuidesForTrip failed:', err.message);
+      }
+    });
+    return NextResponse.json({ status: 'building' });
   }
 
   await supabase.from('trips').update({ status: 'agree' }).eq('id', tripId);

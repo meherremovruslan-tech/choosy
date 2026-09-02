@@ -6,6 +6,7 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/app/components/Button';
 import { TextInput } from '@/app/components/TextInput';
+import { GoogleSignInButton } from '@/app/components/GoogleSignInButton';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function RegisterPage() {
     if (result?.error) {
       setError('Account created — sign in from the login page.');
     } else {
-      router.push('/');
+      router.push('/trips/new');
       router.refresh();
     }
   }
@@ -79,9 +80,7 @@ export default function RegisterPage() {
           </Button>
         </form>
 
-        <Button variant="secondary" onClick={() => signIn('google', { callbackUrl: '/' })}>
-          Continue with Google
-        </Button>
+        <GoogleSignInButton onClick={() => signIn('google', { callbackUrl: '/trips/new' })} />
 
         <p className="font-ui text-meta text-ink-3">
           Already have an account? <Link href="/login" className="text-ink">Sign in</Link>
