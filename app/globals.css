@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Colour never varies by Tailwind's `dark:` variant — tokens.css already
+   switches every colour token via the cascade. This variant exists only
+   for the rare *non-colour* property that must differ in dark mode. */
+@custom-variant dark ([data-theme="dark"] &);
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-inverse: var(--surface-inverse);
+
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-inverse: var(--ink-inverse);
+
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-fg: var(--action-fg);
+  --color-action-quiet: var(--action-quiet-bg);
+  --color-focus: var(--focus);
+  --color-overlay: var(--overlay);
+
+  --color-moss-fg: var(--moss-fg);
+  --color-moss-bg: var(--moss-bg);
+  --color-moss-border: var(--moss-border);
+
+  --color-ochre-fg: var(--ochre-fg);
+  --color-ochre-bg: var(--ochre-bg);
+  --color-ochre-border: var(--ochre-border);
+
+  --color-clay-fg: var(--clay-fg);
+  --color-clay-bg: var(--clay-bg);
+  --color-clay-border: var(--clay-border);
+
+  --color-cold-fg: var(--cold-fg);
+  --color-cold-border: var(--cold-border);
+
+  --font-editorial: var(--font-editorial);
+  --font-ui: var(--font-ui);
+
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--text-display-lh);
+  --text-display--letter-spacing: var(--text-display-ls);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--text-title-lh);
+  --text-title--letter-spacing: var(--text-title-ls);
+  --text-rec: var(--text-rec);
+  --text-rec--line-height: var(--text-rec-lh);
+  --text-rec--letter-spacing: var(--text-rec-ls);
+  --text-body: var(--text-body);
+  --text-body--line-height: var(--text-body-lh);
+  --text-ui: var(--text-ui);
+  --text-ui--line-height: var(--text-ui-lh);
+  --text-meta: var(--text-meta);
+  --text-meta--line-height: var(--text-meta-lh);
+  --text-label: var(--text-label);
+  --text-label--line-height: var(--text-label-lh);
+  --text-label--letter-spacing: var(--text-label-ls);
+
+  --spacing-05: var(--space-05);
+  --spacing-1: var(--space-1);
+  --spacing-15: var(--space-15);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-14: var(--space-14);
+  --spacing-18: var(--space-18);
+  --spacing-gutter: var(--gutter);
+  --spacing-stack: var(--stack);
+  --spacing-row-y: var(--row-y);
+  --spacing-tap: var(--tap);
+
+  --max-width-measure: var(--measure);
+  --max-width-screen375: 375px;
+  --max-width-reading: 560px;
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-pop: var(--shadow-pop);
+  --shadow-sheet: var(--shadow-sheet);
+
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-spin-slow: spin 700ms linear infinite;
+
+  @keyframes shimmer {
+    0% { background-position: -160% 0; }
+    100% { background-position: 260% 0; }
+  }
+}

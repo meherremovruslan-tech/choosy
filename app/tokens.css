@@ -1,0 +1,214 @@
+/* ============================================================
+   CHOOSY — design tokens
+   Mobile-first (375px baseline, works at 320px). Light + dark.
+   Dark mode is opt-in via [data-theme="dark"] on <html> or any
+   subtree; tokens inherit, so subtrees can be forced either way.
+   ============================================================ */
+
+:root,
+[data-theme="light"] {
+  /* ---- type families ---- */
+  --font-editorial: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+  --font-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* ---- type scale (mobile baseline) ----
+     size / line-height / tracking / intended weight */
+  --text-display: 2.125rem;   /* 34px */
+  --text-display-lh: 1.05;
+  --text-display-ls: -0.021em;
+
+  --text-title: 1.625rem;     /* 26px */
+  --text-title-lh: 1.15;
+  --text-title-ls: -0.016em;
+
+  --text-rec: 1.1875rem;      /* 19px — recommendation name */
+  --text-rec-lh: 1.3;
+  --text-rec-ls: -0.008em;
+
+  --text-body: 1.0625rem;     /* 17px — editorial prose */
+  --text-body-lh: 1.5;
+  --text-body-ls: 0em;
+
+  --text-ui: 0.9375rem;       /* 15px — buttons, inputs, controls */
+  --text-ui-lh: 1.4;
+  --text-ui-ls: -0.002em;
+
+  --text-meta: 0.8125rem;     /* 13px — counts, helper text */
+  --text-meta-lh: 1.35;
+  --text-meta-ls: 0em;
+
+  --text-label: 0.6875rem;    /* 11px — eyebrows, badges, all-caps */
+  --text-label-lh: 1.2;
+  --text-label-ls: 0.09em;
+
+  --measure: 34ch;            /* max line length for prose */
+
+  /* ---- spacing: 4px base, editorial rhythm ---- */
+  --space-05: 2px;
+  --space-1: 4px;
+  --space-15: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+  --space-18: 72px;
+
+  --gutter: 20px;             /* page side padding @375 */
+  --stack: 24px;              /* gap between blocks in a screen */
+  --row-y: 16px;              /* vertical padding of list rows */
+  --tap: 44px;                /* minimum touch target */
+
+  /* ---- radii: small. Paper doesn't have big round corners. ---- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-pill: 999px;
+
+  /* ---- elevation: used only for things that float ---- */
+  --shadow-pop: 0 8px 28px -10px rgba(23, 21, 15, 0.28), 0 1px 2px rgba(23, 21, 15, 0.08);
+  --shadow-sheet: 0 -10px 40px -16px rgba(23, 21, 15, 0.3);
+
+  --hairline: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  --motion-fast: 110ms;
+  --motion-base: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+
+  /* ============ LIGHT (default) ============ */
+  /* surfaces */
+  --paper: #faf7f1;           /* app background — warm newsprint */
+  --surface: #fffdf9;         /* cards, sheets */
+  --surface-sunken: #f1ece2;  /* wells, inactive tracks, skeletons */
+  --surface-inverse: #17150f;
+
+  /* text */
+  --ink: #17150f;             /* primary */
+  --ink-2: #4c473c;           /* prose, secondary */
+  --ink-3: #797365;           /* meta, placeholder, disabled label */
+  --ink-inverse: #faf7f1;
+
+  /* lines */
+  --rule: #e4dcce;            /* hairline dividers, input borders */
+  --rule-strong: #c8bda8;     /* emphasised borders, dashed tags */
+
+  /* interactive (ink is the accent — no brand blue) */
+  --action: #17150f;
+  --action-hover: #302c22;
+  --action-fg: #faf7f1;
+  --action-quiet-bg: #ece5d8; /* secondary button fill */
+  --focus: #17150f;
+  --overlay: rgba(23, 21, 15, 0.42);
+
+  /* signal 1 — community / ratings (MOSS) */
+  --moss-fg: #3d5a2b;
+  --moss-bg: #ecf1e2;
+  --moss-border: #bfd0a6;
+
+  /* signal 2 — conflict / disagreement (OCHRE) */
+  --ochre-fg: #86520a;
+  --ochre-bg: #faefda;
+  --ochre-border: #e2c68c;
+
+  /* signal 3 — exclusion / hard rule (CLAY) */
+  --clay-fg: #8d3826;
+  --clay-bg: #f7e9e3;
+  --clay-border: #dfb4a6;
+
+  /* signal 0 — neutral / cold start (no ratings yet) */
+  --cold-fg: #797365;
+  --cold-bg: transparent;
+  --cold-border: #c8bda8;     /* rendered dashed */
+}
+
+/* ============ DARK ============ */
+[data-theme="dark"] {
+  --paper: #121110;
+  --surface: #1b1917;
+  --surface-sunken: #0c0b0a;
+  --surface-inverse: #f2ede3;
+
+  --ink: #f2ede3;
+  --ink-2: #b5aea1;
+  --ink-3: #87806f;
+  --ink-inverse: #121110;
+
+  --rule: #302d28;
+  --rule-strong: #47433c;
+
+  --action: #f2ede3;
+  --action-hover: #ffffff;
+  --action-fg: #121110;
+  --action-quiet-bg: #262320;
+  --focus: #f2ede3;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --moss-fg: #a9c589;
+  --moss-bg: #1d2417;
+  --moss-border: #3b4830;
+
+  --ochre-fg: #e0ae5c;
+  --ochre-bg: #2a2113;
+  --ochre-border: #4f3e20;
+
+  --clay-fg: #dc9078;
+  --clay-bg: #2a1a15;
+  --clay-border: #4d2f26;
+
+  --cold-fg: #87806f;
+  --cold-bg: transparent;
+  --cold-border: #47433c;
+
+  --shadow-pop: 0 8px 28px -10px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 -10px 40px -16px rgba(0, 0, 0, 0.75);
+}
+
+/* Follow the OS unless an explicit [data-theme] says otherwise. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121110; --surface: #1b1917; --surface-sunken: #0c0b0a; --surface-inverse: #f2ede3;
+    --ink: #f2ede3; --ink-2: #b5aea1; --ink-3: #87806f; --ink-inverse: #121110;
+    --rule: #302d28; --rule-strong: #47433c;
+    --action: #f2ede3; --action-hover: #ffffff; --action-fg: #121110; --action-quiet-bg: #262320;
+    --focus: #f2ede3; --overlay: rgba(0,0,0,0.6);
+    --moss-fg: #a9c589; --moss-bg: #1d2417; --moss-border: #3b4830;
+    --ochre-fg: #e0ae5c; --ochre-bg: #2a2113; --ochre-border: #4f3e20;
+    --clay-fg: #dc9078; --clay-bg: #2a1a15; --clay-border: #4d2f26;
+    --cold-fg: #87806f; --cold-border: #47433c;
+  }
+}
+
+/* ---- viewport steps ---- */
+@media (max-width: 359px) {           /* 320px phones */
+  :root { --gutter: 16px; --stack: 20px; --text-display: 1.875rem; --text-title: 1.5rem; }
+}
+@media (min-width: 480px) {
+  :root { --gutter: 24px; --stack: 28px; }
+}
+@media (min-width: 768px) {           /* content stays a single column, centred */
+  :root { --gutter: 32px; --stack: 32px; --text-display: 2.5rem; --text-title: 1.875rem; }
+}
+
+/* ---- base ---- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-lh);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:where(a) { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+:where(a):hover { color: var(--clay-fg); }
+:where(:focus-visible) { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); border-radius: var(--radius-xs); }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
