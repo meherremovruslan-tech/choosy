@@ -7,6 +7,7 @@ import { GuideView } from '@/app/components/GuideView';
 import { WaitingRoom } from '@/app/components/WaitingRoom';
 import { FunFacts } from '@/app/components/FunFacts';
 import { fetchCityFacts } from '@/lib/facts';
+import { TabBar } from '@/app/components/TabBar';
 
 async function loadTripShell(tripId, token) {
   const { data: participant } = await supabase
@@ -39,20 +40,27 @@ export default async function TripShellPage({ params }) {
   if (!shell) notFound();
 
   const { participant, trip, cities } = shell;
+  // Owner-only: this page is also reached via account-free guest links, which
+  // must stay account-free — never show owner nav (History/Profile/etc) there.
+  const isOwner = participant.is_owner;
+  const currentTripHref = `/t/${tripId}/${token}`;
 
   if (trip.status === 'intake' && participant.status !== 'answered') {
     return (
-      <main className="min-h-screen bg-paper px-gutter py-stack flex flex-col items-center">
-        <div className="w-full max-w-reading">
-          <IntakeStep
-            tripId={tripId}
-            token={token}
-            cities={cities.map((c) => c.name)}
-            cityHints={cities}
-            stepLabel={participant.is_owner ? undefined : `FOR ${participant.name?.toUpperCase()}`}
-          />
-        </div>
-      </main>
+      <>
+        <main className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-16' : ''}`}>
+          <div className="w-full max-w-reading">
+            <IntakeStep
+              tripId={tripId}
+              token={token}
+              cities={cities.map((c) => c.name)}
+              cityHints={cities}
+              stepLabel={participant.is_owner ? undefined : `FOR ${participant.name?.toUpperCase()}`}
+            />
+          </div>
+        </main>
+        {isOwner && <TabBar currentTripHref={currentTripHref} />}
+      </>
     );
   }
 
@@ -66,37 +74,40 @@ export default async function TripShellPage({ params }) {
     const facts = stillWaitingOnPeople ? [] : await fetchCityFacts(cities.map((c) => c.name));
 
     return (
-      <main className="min-h-screen bg-paper px-gutter py-stack flex flex-col items-center">
-        <WaitingRoom />
-        <div className="w-full max-w-reading flex flex-col gap-stack">
-          {stillWaitingOnPeople ? (
-            <>
+      <>
+        <main className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-16' : ''}`}>
+          <WaitingRoom />
+          <div className="w-full max-w-reading flex flex-col gap-stack">
+            {stillWaitingOnPeople ? (
+              <>
+                <div>
+                  <h1 className="font-editorial text-display text-ink">Waiting on the others</h1>
+                  <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
+                    Everyone needs to answer before we build the guide.
+                  </p>
+                </div>
+                <div>
+                  {allParticipants?.map((p) => (
+                    <ParticipantRow key={p.id} participant={p} />
+                  ))}
+                </div>
+              </>
+            ) : (
               <div>
-                <h1 className="font-editorial text-display text-ink">Waiting on the others</h1>
+                <h1 className="font-editorial text-display text-ink">Building your guide</h1>
                 <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
-                  Everyone needs to answer before we build the guide.
+                  Reading places and writing your shortlist — this can take a minute or two.
+                  This page will update on its own.
                 </p>
+                <div className="mt-stack">
+                  <FunFacts facts={facts} />
+                </div>
               </div>
-              <div>
-                {allParticipants?.map((p) => (
-                  <ParticipantRow key={p.id} participant={p} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div>
-              <h1 className="font-editorial text-display text-ink">Building your guide</h1>
-              <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
-                Reading places and writing your shortlist — this can take a minute or two.
-                This page will update on its own.
-              </p>
-              <div className="mt-stack">
-                <FunFacts facts={facts} />
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
+            )}
+          </div>
+        </main>
+        {isOwner && <TabBar currentTripHref={currentTripHref} />}
+      </>
     );
   }
 
@@ -148,16 +159,19 @@ export default async function TripShellPage({ params }) {
   }));
 
   return (
-    <main className="min-h-screen bg-paper px-gutter py-stack flex flex-col items-center">
-      <div className="w-full max-w-reading">
-        <GuideView
-          tripId={tripId}
-          token={token}
-          cities={cityTabs}
-          recommendationsByCity={recommendationsByCity}
-          exclusionCounts={exclusionCounts}
-        />
-      </div>
-    </main>
+    <>
+      <main className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-16' : ''}`}>
+        <div className="w-full max-w-reading">
+          <GuideView
+            tripId={tripId}
+            token={token}
+            cities={cityTabs}
+            recommendationsByCity={recommendationsByCity}
+            exclusionCounts={exclusionCounts}
+          />
+        </div>
+      </main>
+      {isOwner && <TabBar currentTripHref={currentTripHref} />}
+    </>
   );
 }
