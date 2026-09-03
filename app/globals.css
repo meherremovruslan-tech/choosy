@@ -95,6 +95,7 @@
 
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-spin-slow: spin 1.5s linear infinite;
+  --animate-fade-in: fade-in 0.4s ease-out;
 
   @keyframes shimmer {
     0% { background-position: -160% 0; }
@@ -102,5 +103,9 @@
   }
   @keyframes spin {
     to { transform: rotate(360deg); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }

@@ -5,6 +5,8 @@ import { IntakeStep } from '@/app/components/IntakeStep';
 import { ParticipantRow } from '@/app/components/ParticipantRow';
 import { GuideView } from '@/app/components/GuideView';
 import { WaitingRoom } from '@/app/components/WaitingRoom';
+import { FunFacts } from '@/app/components/FunFacts';
+import { fetchCityFacts } from '@/lib/facts';
 
 async function loadTripShell(tripId, token) {
   const { data: participant } = await supabase
@@ -61,6 +63,7 @@ export default async function TripShellPage({ params }) {
       .eq('trip_id', tripId);
 
     const stillWaitingOnPeople = allParticipants?.some((p) => p.status !== 'answered');
+    const facts = stillWaitingOnPeople ? [] : await fetchCityFacts(cities.map((c) => c.name));
 
     return (
       <main className="min-h-screen bg-paper px-gutter py-stack flex flex-col items-center">
@@ -87,6 +90,9 @@ export default async function TripShellPage({ params }) {
                 Reading places and writing your shortlist — this can take a minute or two.
                 This page will update on its own.
               </p>
+              <div className="mt-stack">
+                <FunFacts facts={facts} />
+              </div>
             </div>
           )}
         </div>

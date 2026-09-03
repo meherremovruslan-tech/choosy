@@ -130,3 +130,12 @@ create table trip_exclusions (
   unique (trip_city_id, place_id)
 );
 create index trip_exclusions_trip_id_idx on trip_exclusions(trip_id);
+
+-- ---- fun facts: a handful per city, shown while a guide is building.
+-- Shared and cached like `places` — generated once per city_key, reused
+-- by every future trip to that city. ----
+create table city_facts (
+  city_key   text primary key,
+  facts      text[] not null default '{}',
+  created_at timestamptz not null default now()
+);

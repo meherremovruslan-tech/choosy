@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { initialsFor } from '@/lib/initials';
 import { generateSeasonalHints } from '@/lib/claude';
+import { ensureCityFacts } from '@/lib/facts';
 
 export const maxDuration = 30;
 
@@ -82,6 +83,11 @@ export async function POST(req) {
     console.error('create trip_cities error:', citiesError.message);
     return NextResponse.json({ error: 'Could not create the trip.' }, { status: 500 });
   }
+
+  // Fire-and-forget: facts only need to be ready by the time this trip
+  // reaches the "building your guide" wait, which is well after this
+  // response — never worth holding up trip creation for.
+  after(() => ensureCityFacts(cleanCities));
 
   const { data: participant, error: participantError } = await supabase
     .from('participants')
