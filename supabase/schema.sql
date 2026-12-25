@@ -4,8 +4,8 @@
 --
 -- Access model: every table is read/written exclusively through
 -- Next.js API routes using the service-role key (see lib/supabase.js).
--- RLS is intentionally left disabled — there is no direct client
--- access to Supabase to defend against, same pattern as meal-decider.
+-- RLS is on with no policies, and anon/authenticated have no grants, so
+-- nothing but the service-role key (which bypasses RLS) gets in.
 -- ============================================================
 
 create extension if not exists "pgcrypto";
@@ -141,3 +141,21 @@ create table city_facts (
   facts      text[] not null default '{}',
   created_at timestamptz not null default now()
 );
+
+-- ---- access ----
+-- New Supabase projects no longer expose new tables to the API by default.
+-- Only the server's key gets in; anon and authenticated are kept out.
+revoke all on all tables in schema public from anon, authenticated;
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+
+alter table users enable row level security;
+alter table trips enable row level security;
+alter table trip_cities enable row level security;
+alter table participants enable row level security;
+alter table participant_prefs enable row level security;
+alter table places enable row level security;
+alter table place_ratings enable row level security;
+alter table trip_recommendations enable row level security;
+alter table trip_exclusions enable row level security;
+alter table city_facts enable row level security;
