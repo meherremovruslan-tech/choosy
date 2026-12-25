@@ -7,7 +7,7 @@ import { CityTabBar } from '@/app/components/CityTabBar';
 import { RecommendationRow } from '@/app/components/RecommendationRow';
 import { EmptyState } from '@/app/components/EmptyState';
 
-export function GuideView({ tripId, token, cities, recommendationsByCity, exclusionCounts }) {
+export function GuideView({ tripId, token, cities, recommendationsByCity, exclusionCounts, hasTabBar = false }) {
   const [activeId, setActiveId] = useState(cities[0]?.id);
   const [savedIds, setSavedIds] = useState(new Set());
   const activeCity = cities.find((c) => c.id === activeId);
@@ -54,7 +54,7 @@ export function GuideView({ tripId, token, cities, recommendationsByCity, exclus
       {exclusionCount > 0 && (
         <Link
           href={`/t/${tripId}/${token}/ruled-out?city=${activeId}`}
-          className="fixed bottom-0 left-0 right-0 min-h-[52px] bg-clay-bg border-t border-clay-border px-gutter flex items-center justify-between font-ui text-ui font-medium text-clay-fg"
+          className={`fixed ${hasTabBar ? 'bottom-16' : 'bottom-0'} left-0 right-0 min-h-[52px] bg-clay-bg border-t border-clay-border px-gutter flex items-center justify-between font-ui text-ui font-medium text-clay-fg`}
         >
           <span className="inline-flex items-center gap-2">
             <Ban size={18} strokeWidth={1.5} aria-hidden="true" />

@@ -1,8 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
-
-export const BUDGET_RANGES = ['$100–500', '$500–1,000', '$1,000–1,500', '$1,500+'];
+import { BUDGET_RANGES } from '@/lib/budget';
 
 /**
  * 2x2 grid of mutually-exclusive USD range cards — a friendlier fit for

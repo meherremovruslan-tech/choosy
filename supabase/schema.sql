@@ -28,6 +28,8 @@ create table trips (
   status            text not null default 'intake'
                        check (status in ('intake', 'agree', 'ready')),
   planned_travelers int not null default 1 check (planned_travelers between 1 and 6),
+  -- choices from the agree/clash screen; non-null while status = 'agree' means building
+  group_decisions   jsonb,
   created_at        timestamptz not null default now()
 );
 create index trips_owner_id_idx on trips(owner_id);

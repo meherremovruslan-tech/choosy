@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import { Chip } from '@/app/components/Chip';
-import { BudgetPicker, BUDGET_RANGES } from '@/app/components/BudgetPicker';
+import { BudgetPicker } from '@/app/components/BudgetPicker';
 import { Textarea } from '@/app/components/Textarea';
 import { Button } from '@/app/components/Button';
 import { SeasonalHint } from '@/app/components/SeasonalHint';
 import { getVibesForDestinations } from '@/lib/vibes';
+import { BUDGET_RANGES } from '@/lib/budget';
 
 function joinCityNames(names) {
   if (names.length <= 1) return names[0] ?? '';
@@ -14,7 +15,7 @@ function joinCityNames(names) {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-export function IntakeForm({ tripId, token, cities = [], cityHints = [], stepLabel, onSubmitted }) {
+export function IntakeForm({ tripId, token, cities = [], cityHints = [], stepLabel, submitLabel, onSubmitted }) {
   const vibeOptions = useMemo(() => getVibesForDestinations(cities), [cities]);
   const [vibes, setVibes] = useState([]);
   const [budget, setBudget] = useState(BUDGET_RANGES[1]);
@@ -106,8 +107,8 @@ export function IntakeForm({ tripId, token, cities = [], cityHints = [], stepLab
 
         {error && <p className="font-ui text-meta text-clay-fg">{error}</p>}
 
-        <Button type="submit" loading={loading} loadingLabel="Reading places…">
-          Next · who else is coming?
+        <Button type="submit" loading={loading} loadingLabel="Saving…">
+          {submitLabel}
         </Button>
       </form>
     </div>

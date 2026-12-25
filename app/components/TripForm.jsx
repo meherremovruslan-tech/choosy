@@ -17,9 +17,8 @@ function emptyCity(key) {
   return { key, name: '', startDate: '', endDate: '' };
 }
 
-// "Your name" isn't shown right now — it only matters once other people
-// can see it (the future share/invite flow), so it's just carried through
-// silently from the signed-in profile until then.
+// The owner's name comes from their profile; invited friends see it on the
+// join page and the agree/clash screen.
 export function TripForm({ ownerName }) {
   const router = useRouter();
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time

@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { formatDateRange } from '@/lib/dates';
@@ -8,6 +9,32 @@ import { WaitingRoom } from '@/app/components/WaitingRoom';
 import { FunFacts } from '@/app/components/FunFacts';
 import { fetchCityFacts } from '@/lib/facts';
 import { TabBar } from '@/app/components/TabBar';
+import { InviteCard } from '@/app/components/InviteCard';
+import { ProceedButton } from '@/app/components/ProceedButton';
+import { AgreementView } from '@/app/components/AgreementView';
+import { answersFrom, compareAnswers, joinNames } from '@/lib/agreement';
+import { invitePath } from '@/lib/invite';
+import { tripPhase } from '@/lib/tripState';
+
+async function requestOrigin() {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host');
+  const proto = h.get('x-forwarded-proto')?.split(',')[0] ?? 'http';
+  return `${proto}://${host}`;
+}
+
+function Shell({ isOwner, currentTripHref, children }) {
+  return (
+    <>
+      <main
+        className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-24' : ''}`}
+      >
+        <div className="w-full max-w-reading">{children}</div>
+      </main>
+      {isOwner && <TabBar currentTripHref={currentTripHref} />}
+    </>
+  );
+}
 
 async function loadTripShell(tripId, token) {
   const { data: participant } = await supabase
@@ -45,69 +72,105 @@ export default async function TripShellPage({ params }) {
   const isOwner = participant.is_owner;
   const currentTripHref = `/t/${tripId}/${token}`;
 
-  if (trip.status === 'intake' && participant.status !== 'answered') {
+  const { data: allParticipants } = await supabase
+    .from('participants')
+    .select('*, participant_prefs(*)')
+    .eq('trip_id', tripId)
+    .order('created_at');
+  const participants = allParticipants ?? [];
+  const ownerName = participants.find((p) => p.is_owner)?.name ?? 'The organiser';
+  const phase = tripPhase(trip, participants);
+
+  if (phase === 'intake' && participant.status !== 'answered') {
     return (
-      <>
-        <main className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-16' : ''}`}>
-          <div className="w-full max-w-reading">
-            <IntakeStep
-              tripId={tripId}
-              token={token}
-              cities={cities.map((c) => c.name)}
-              cityHints={cities}
-              stepLabel={participant.is_owner ? undefined : `FOR ${participant.name?.toUpperCase()}`}
-            />
-          </div>
-        </main>
-        {isOwner && <TabBar currentTripHref={currentTripHref} />}
-      </>
+      <Shell isOwner={isOwner} currentTripHref={currentTripHref}>
+        <IntakeStep
+          tripId={tripId}
+          token={token}
+          cities={cities.map((c) => c.name)}
+          cityHints={cities}
+          stepLabel={isOwner ? undefined : `FOR ${participant.name?.toUpperCase()}`}
+          submitLabel={
+            !isOwner ? 'Send my answers' : trip.planned_travelers > 1 ? 'Next · invite the others' : 'Build my guide'
+          }
+        />
+      </Shell>
     );
   }
 
-  if (trip.status !== 'ready') {
-    const { data: allParticipants } = await supabase
-      .from('participants')
-      .select('*')
-      .eq('trip_id', tripId);
-
-    const stillWaitingOnPeople = allParticipants?.some((p) => p.status !== 'answered');
-    const facts = stillWaitingOnPeople ? [] : await fetchCityFacts(cities.map((c) => c.name));
+  if (phase === 'intake') {
+    const answeredCount = participants.filter((p) => p.status === 'answered').length;
+    const openSpots = Math.max(0, trip.planned_travelers - participants.length);
 
     return (
-      <>
-        <main className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-16' : ''}`}>
-          <WaitingRoom />
-          <div className="w-full max-w-reading flex flex-col gap-stack">
-            {stillWaitingOnPeople ? (
-              <>
-                <div>
-                  <h1 className="font-editorial text-display text-ink">Waiting on the others</h1>
-                  <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
-                    Everyone needs to answer before we build the guide.
-                  </p>
-                </div>
-                <div>
-                  {allParticipants?.map((p) => (
-                    <ParticipantRow key={p.id} participant={p} />
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div>
-                <h1 className="font-editorial text-display text-ink">Building your guide</h1>
-                <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
-                  Reading places and writing your shortlist — this can take a minute or two.
-                  This page will update on its own.
-                </p>
-                <div className="mt-stack">
-                  <FunFacts facts={facts} />
-                </div>
-              </div>
-            )}
+      <Shell isOwner={isOwner} currentTripHref={currentTripHref}>
+        <WaitingRoom />
+        <div className="flex flex-col gap-stack">
+          <div>
+            <h1 className="font-editorial text-display text-ink">
+              {isOwner && openSpots > 0 ? 'Bring the others in' : 'Waiting on the others'}
+            </h1>
+            <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
+              {answeredCount} of {trip.planned_travelers} have answered. Once everyone has,
+              you&apos;ll see where you agree and where you don&apos;t.
+            </p>
           </div>
-        </main>
-        {isOwner && <TabBar currentTripHref={currentTripHref} />}
-      </>
+          {isOwner && openSpots > 0 && (
+            <InviteCard
+              url={`${await requestOrigin()}${invitePath(tripId)}`}
+              destination={joinNames(cities.map((c) => c.name))}
+              openSpots={openSpots}
+            />
+          )}
+          <div>
+            {participants.map((p) => (
+              <ParticipantRow
+                key={p.id}
+                participant={{
+                  name: p.name,
+                  initials: p.initials,
+                  status: p.status,
+                  subline: p.status === 'answered' ? undefined : 'Joined, not finished',
+                }}
+              />
+            ))}
+          </div>
+          {isOwner && <ProceedButton tripId={tripId} token={token} answeredCount={answeredCount} />}
+        </div>
+      </Shell>
+    );
+  }
+
+  if (phase === 'agree') {
+    return (
+      <Shell isOwner={isOwner} currentTripHref={currentTripHref}>
+        <WaitingRoom />
+        <AgreementView
+          tripId={tripId}
+          token={token}
+          isOwner={isOwner}
+          ownerName={ownerName}
+          agreement={compareAnswers(answersFrom(participants))}
+        />
+      </Shell>
+    );
+  }
+
+  if (phase === 'building') {
+    const facts = await fetchCityFacts(cities.map((c) => c.name));
+
+    return (
+      <Shell isOwner={isOwner} currentTripHref={currentTripHref}>
+        <WaitingRoom />
+        <h1 className="font-editorial text-display text-ink">Building your guide</h1>
+        <p className="font-editorial text-body text-ink-2 max-w-measure mt-2">
+          Reading places and writing your shortlist — this can take a minute or two. This page
+          will update on its own.
+        </p>
+        <div className="mt-stack">
+          <FunFacts facts={facts} />
+        </div>
+      </Shell>
     );
   }
 
@@ -159,19 +222,15 @@ export default async function TripShellPage({ params }) {
   }));
 
   return (
-    <>
-      <main className={`min-h-screen bg-paper px-gutter py-stack flex flex-col items-center${isOwner ? ' pb-16' : ''}`}>
-        <div className="w-full max-w-reading">
-          <GuideView
-            tripId={tripId}
-            token={token}
-            cities={cityTabs}
-            recommendationsByCity={recommendationsByCity}
-            exclusionCounts={exclusionCounts}
-          />
-        </div>
-      </main>
-      {isOwner && <TabBar currentTripHref={currentTripHref} />}
-    </>
+    <Shell isOwner={isOwner} currentTripHref={currentTripHref}>
+      <GuideView
+        tripId={tripId}
+        token={token}
+        cities={cityTabs}
+        recommendationsByCity={recommendationsByCity}
+        exclusionCounts={exclusionCounts}
+        hasTabBar={isOwner}
+      />
+    </Shell>
   );
 }

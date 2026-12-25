@@ -3,13 +3,16 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { formatDateRange } from '@/lib/dates';
+import { tripPhase } from '@/lib/tripState';
 import { Button } from '@/app/components/Button';
 import { TripsList } from '@/app/components/TripsList';
 
 function statusLabel(trip, ownerParticipant) {
-  if (trip.status === 'ready') return { text: 'Ready', tone: 'text-moss-fg' };
-  if (trip.status === 'agree') return { text: 'Waiting on the group', tone: 'text-ochre-fg' };
-  if (ownerParticipant?.status === 'answered') return { text: 'Building your guide…', tone: 'text-ochre-fg' };
+  const phase = tripPhase(trip, trip.participants);
+  if (phase === 'ready') return { text: 'Ready', tone: 'text-moss-fg' };
+  if (phase === 'building') return { text: 'Building your guide…', tone: 'text-ochre-fg' };
+  if (phase === 'agree') return { text: 'Everyone answered, your call', tone: 'text-ochre-fg' };
+  if (ownerParticipant?.status === 'answered') return { text: 'Waiting on the group', tone: 'text-ochre-fg' };
   return { text: 'Needs your answers', tone: 'text-ink-3' };
 }
 
