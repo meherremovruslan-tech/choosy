@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { mapLink } from '@/lib/mapLink';
 import { Button } from '@/app/components/Button';
 import { RuledOutList } from '@/app/components/RuledOutList';
 
@@ -18,7 +19,7 @@ export default async function RuledOutPage({ params, searchParams }) {
 
   let query = supabase
     .from('trip_exclusions')
-    .select('*, places(name)')
+    .select('*, places(name, google_place_id), trip_cities(name)')
     .eq('trip_id', tripId)
     .eq('restored', false);
   if (city) query = query.eq('trip_city_id', city);
@@ -27,6 +28,7 @@ export default async function RuledOutPage({ params, searchParams }) {
   const exclusions = (rows ?? []).map((r) => ({
     id: r.id,
     title: r.places?.name,
+    mapUrl: mapLink(r.places, r.trip_cities?.name),
     reason: r.reason,
     kind: r.kind,
   }));

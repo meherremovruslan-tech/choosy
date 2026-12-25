@@ -75,6 +75,9 @@ create table places (
   category   text,
   blurb      text,                 -- neutral factual description, not personalised
   attributes text[] not null default '{}', -- tags for matching: 'loud','family','late-night',...
+  local_name text,                 -- name in the local language, used to find it on Google Maps
+  google_place_id text,            -- null until confirmed on Google Maps; only confirmed places are shown
+  checked_at timestamptz,          -- set with a null google_place_id = looked up and rejected
   created_at timestamptz not null default now(),
   unique (city_key, name)
 );

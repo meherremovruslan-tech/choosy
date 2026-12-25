@@ -31,6 +31,7 @@ export function RuledOutList({ tripId, token, exclusions }) {
           key={e.id}
           rec={{
             title: e.title,
+            mapUrl: e.mapUrl,
             reason: e.kind === 'hard-rule' ? `Hard rule — ${e.reason}` : e.reason,
           }}
           ruledOut

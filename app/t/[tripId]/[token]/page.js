@@ -14,6 +14,7 @@ import { ProceedButton } from '@/app/components/ProceedButton';
 import { AgreementView } from '@/app/components/AgreementView';
 import { answersFrom, compareAnswers, joinNames } from '@/lib/agreement';
 import { invitePath } from '@/lib/invite';
+import { mapLink } from '@/lib/mapLink';
 import { tripPhase } from '@/lib/tripState';
 
 async function requestOrigin() {
@@ -176,7 +177,7 @@ export default async function TripShellPage({ params }) {
 
   const { data: recRows } = await supabase
     .from('trip_recommendations')
-    .select('*, places(id, name)')
+    .select('*, places(id, name, google_place_id)')
     .eq('trip_id', tripId)
     .order('rank');
 
@@ -194,6 +195,7 @@ export default async function TripShellPage({ params }) {
     .eq('trip_id', tripId)
     .eq('restored', false);
 
+  const cityNames = new Map(cities.map((c) => [c.id, c.name]));
   const recommendationsByCity = {};
   for (const r of recRows ?? []) {
     const key = r.trip_city_id;
@@ -202,6 +204,7 @@ export default async function TripShellPage({ params }) {
     recommendationsByCity[key].push({
       id: r.id,
       title: r.places?.name,
+      mapUrl: mapLink(r.places, cityNames.get(r.trip_city_id)),
       description: r.personalised_blurb,
       attribution: r.attribution,
       ratingPct: rating?.rating_pct ?? null,

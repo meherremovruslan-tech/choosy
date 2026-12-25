@@ -1,6 +1,6 @@
 'use client';
 
-import { Bookmark, ThumbsUp, Clock, Ban } from 'lucide-react';
+import { Bookmark, ThumbsUp, Clock, Ban, MapPin } from 'lucide-react';
 
 function RatingBadge({ ratingPct }) {
   if (ratingPct == null) {
@@ -16,6 +16,22 @@ function RatingBadge({ ratingPct }) {
       <ThumbsUp size={13} strokeWidth={1.5} aria-hidden="true" />
       {ratingPct}%
     </span>
+  );
+}
+
+function MapLink({ url, title }) {
+  if (!url) return null;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${title} on Google Maps`}
+      className="self-start inline-flex items-center gap-1 py-1 font-ui text-meta text-ink-2 underline underline-offset-[3px]"
+    >
+      <MapPin size={14} strokeWidth={1.5} aria-hidden="true" />
+      Google Maps
+    </a>
   );
 }
 
@@ -37,6 +53,7 @@ export function RecommendationRow({ rec, onToggleSave, ruledOut = false, onPutBa
           <p className="font-editorial text-body text-ink-3 max-w-measure" style={{ textWrap: 'pretty' }}>
             {rec.reason}
           </p>
+          <MapLink url={rec.mapUrl} title={rec.title} />
           {onPutBack && (
             <button
               type="button"
@@ -66,6 +83,7 @@ export function RecommendationRow({ rec, onToggleSave, ruledOut = false, onPutBa
             {rec.attribution}
           </span>
         )}
+        <MapLink url={rec.mapUrl} title={rec.title} />
         <span className="font-ui text-meta text-ink-3">
           {rec.ratingCount > 0 ? `${rec.ratingCount} ratings` : "You'd be the first to rate it"}
         </span>
